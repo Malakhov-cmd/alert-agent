@@ -39,6 +39,14 @@ public class TriggerStateService {
                 .orElse(false);
     }
 
+    public boolean alreadyCheckedConditionThisPeriod(Trigger trigger) {
+        TriggerFrequency frequency = trigger.frequency();
+        return historyRepo.findFirstByIsinAndConditionTextAndRunModeOrderByCheckedAtDesc(
+                        trigger.isin(), trigger.condition(), frequency.name())
+                .map(check -> isCurrentPeriod(check.getCheckedAt().toLocalDate(), frequency))
+                .orElse(false);
+    }
+
     /** Возвращает последнее сохранённое состояние для данного ISIN и частоты. */
     public Optional<TriggerState> getState(String isin, TriggerFrequency frequency) {
         return stateRepo.findById(new TriggerStateId(isin, frequency.name()));

@@ -42,6 +42,27 @@
 
 ## Что нужно для запуска
 
+### Проверка из Obsidian через ИСС, Tavily и Gemini
+
+Провайдер `AGENT_PROVIDER=gemini-tavily` берёт выпуски из таблицы триггеров и группирует их по ID эмитента из ИСС. Пороговые условия по ценам, поддерживаемым спредам и оборотам рассчитываются в Java. Рейтинги и существенные события проверяются по выдержкам Tavily Basic через Gemini. Условия с недостаточными источниками возвращаются как непроверенные.
+
+Сборка — `mvn package`. Чтобы прочитать выбранные активные триггеры и проверить их без PostgreSQL, Telegram и расписания, передай ISIN через аргумент:
+
+```sh
+java --enable-preview -jar target/alert-agent-0.1.0-SNAPSHOT.jar --check-isins=ISIN1,ISIN2
+```
+
+Задай в окружении `VAULT_PATH`, `TAVILY_API_KEY` и `GOOGLE_API_KEY` или `GOOGLE_API_KEYS`. Режим `gemini-tavily` и команда `--check-isins` читают настройки из окружения, а Docker Compose также читает их из `.env`.
+
+| Переменная | По умолчанию | Назначение |
+|---|---|---|
+| `SOURCES_GEMINI_MODEL` | `gemini-3.1-flash-lite` | ID модели Gemini для проверки релизов |
+| `SOURCES_GEMINI_PARALLELISM` | `1` | Максимум одновременных запросов оценки к Gemini |
+| `SOURCES_GEMINI_BATCH_SIZE` | `10` | Максимум условий в одном запросе к Gemini |
+| `SOURCES_TAVILY_SEARCH_LIMIT` | `27` | Дневной лимит поисков Tavily Basic в процессе агента |
+
+Агент переиспользует найденные релизы. Перед первым поиском в прогоне он проверяет бесплатный остаток Tavily и списывает из него по одному кредиту за попытку. При HTTP 429 новые запросы откладываются на срок из Retry-After. При ошибке `PKIX path building failed` для ИСС укажи доверенное хранилище JVM через `-Djavax.net.ssl.trustStore=/path/to/truststore`.
+
 ### Docker (рекомендуется)
 
 Нужен только **Docker Desktop**. PostgreSQL поднимается автоматически рядом с приложением.  
@@ -59,7 +80,7 @@
 
 | Переменная | Обязательна | Описание |
 |------------|-------------|----------|
-| `AGENT_PROVIDER` | — | Провайдер LLM: `anthropic` (по умолчанию) или `gemini` |
+| `AGENT_PROVIDER` | — | Провайдер: `anthropic` (по умолчанию), `gemini` или `gemini-tavily` |
 | `ANTHROPIC_API_KEY` | ✅ при `anthropic` | Ключ Claude API |
 | `GOOGLE_API_KEY` | ✅ при `gemini` | Google AI Studio API Key (основной) |
 | `GOOGLE_API_KEYS` | — | Дополнительные ключи через запятую — включает режим «один вызов на триггер» |

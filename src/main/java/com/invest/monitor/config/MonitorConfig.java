@@ -37,7 +37,7 @@ public record MonitorConfig(
         @DefaultValue("Europe/Moscow")
         String timezone,
 
-        /** Провайдер агента: anthropic | gemini. */
+        /** Провайдер агента: anthropic | gemini | gemini-tavily. */
         @DefaultValue("anthropic")
         String agentProvider,
 

@@ -21,6 +21,11 @@ spring:
     enabled: true
 
 monitor:
+  sources:
+    model: ${SOURCES_GEMINI_MODEL:gemini-3.1-flash-lite}
+    gemini-parallelism: ${SOURCES_GEMINI_PARALLELISM:1}
+    gemini-batch-size: ${SOURCES_GEMINI_BATCH_SIZE:10}
+    searches-per-run: ${SOURCES_TAVILY_SEARCH_LIMIT:27}
   vault-path: ${VAULT_PATH:./vault}
   run-mode: ${RUN_MODE:daily}
   delay-between-checks-sec: 60

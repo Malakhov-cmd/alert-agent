@@ -50,6 +50,7 @@ public class MonitorScheduler {
     private final TelegramNotifier     notifier;
     private final TriggerStateService  stateService;
     private final CheckRetryService    retryService;
+    private final boolean checkConditionHistory;
     private final String               runMode;
 
     public MonitorScheduler(TriggerParser parser,
@@ -63,6 +64,7 @@ public class MonitorScheduler {
         this.notifier      = notifier;
         this.stateService  = stateService;
         this.retryService  = retryService;
+        this.checkConditionHistory = "gemini-tavily".equals(config.agentProvider());
         this.runMode       = config.runMode().toLowerCase().trim();
     }
 
@@ -138,7 +140,8 @@ public class MonitorScheduler {
 
         List<Trigger> triggers = parser.parseActive().stream()
                 .filter(t -> t.frequency() == frequency)
-                .filter(t -> !stateService.alreadyCheckedThisPeriod(t, frequency))
+                .filter(t -> checkConditionHistory ? !stateService.alreadyCheckedConditionThisPeriod(t)
+                        : !stateService.alreadyCheckedThisPeriod(t, frequency))
                 .toList();
 
         if (triggers.isEmpty()) {
