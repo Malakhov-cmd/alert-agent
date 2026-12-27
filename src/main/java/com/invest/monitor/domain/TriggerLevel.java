@@ -32,7 +32,10 @@ public sealed interface TriggerLevel permits TriggerLevel.Critical, TriggerLevel
     // ── Фабричный метод для парсинга из MD-таблицы ───────────────────
 
     static TriggerLevel of(String raw) {
-        return switch (raw.trim().toLowerCase()) {
+        String level = raw.strip();
+        if (level.startsWith("🚨 ") || level.startsWith("🚨·")) return Critical.INSTANCE;
+        if (level.startsWith("⚠️ ") || level.startsWith("⚠️·")) return Warning.INSTANCE;
+        return switch (level.toLowerCase(java.util.Locale.ROOT)) {
             case "критично", "critical", "🚨" -> Critical.INSTANCE;
             case "внимание", "warning", "⚠️"  -> Warning.INSTANCE;
             default -> throw new IllegalArgumentException("Неизвестный уровень триггера: " + raw);

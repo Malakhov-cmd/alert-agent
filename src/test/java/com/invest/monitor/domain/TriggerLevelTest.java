@@ -12,7 +12,8 @@ class TriggerLevelTest {
     // ── Critical ─────────────────────────────────────────────────────
 
     @ParameterizedTest
-    @ValueSource(strings = {"критично", "КРИТИЧНО", "Критично", "critical", "🚨"})
+    @ValueSource(strings = {"критично", "КРИТИЧНО", "Критично", "critical", "🚨",
+            "🚨 Отзыв подтверждён", "🚨 · 28.11: результат не подтверждён"})
     void of_returnsCritical(String input) {
         assertThat(TriggerLevel.of(input)).isInstanceOf(TriggerLevel.Critical.class);
     }
@@ -34,7 +35,7 @@ class TriggerLevelTest {
     // ── Warning ──────────────────────────────────────────────────────
 
     @ParameterizedTest
-    @ValueSource(strings = {"внимание", "ВНИМАНИЕ", "Внимание", "warning", "⚠️"})
+    @ValueSource(strings = {"внимание", "ВНИМАНИЕ", "Внимание", "warning", "⚠️", "⚠️ Проверить раскрытие"})
     void of_returnsWarning(String input) {
         assertThat(TriggerLevel.of(input)).isInstanceOf(TriggerLevel.Warning.class);
     }

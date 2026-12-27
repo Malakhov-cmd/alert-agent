@@ -7,6 +7,7 @@ import com.invest.monitor.domain.Trigger;
 import com.invest.monitor.domain.TriggerFrequency;
 import com.invest.monitor.domain.TriggerLevel;
 import com.invest.monitor.parser.TriggerParser;
+import com.invest.monitor.retry.CheckRetryService;
 import com.invest.monitor.state.TriggerStateService;
 import com.invest.monitor.telegram.TelegramNotifier;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,6 +33,7 @@ class MonitorSchedulerTest {
     @Mock MonitorAgent        agent;
     @Mock TelegramNotifier    notifier;
     @Mock TriggerStateService stateService;
+    @Mock CheckRetryService   retryService;
 
     private final Trigger daily1    = trigger("RU0001", TriggerFrequency.DAILY);
     private final Trigger daily2    = trigger("RU0002", TriggerFrequency.DAILY);
@@ -150,15 +152,16 @@ class MonitorSchedulerTest {
 
     private MonitorScheduler makeScheduler(String runMode) {
         MonitorConfig config = new MonitorConfig(
-                "./vault", runMode, 0L,
+                "./vault", runMode, 0L, 0L,
                 new MonitorConfig.Anthropic("key", "model"),
                 new MonitorConfig.Telegram("token", "chat", ""),
                 new MonitorConfig.Search("tavily-key", 5, List.of(), "", false, 3),
-                new MonitorConfig.Prompt("test system prompt"),
+                new MonitorConfig.Prompt("test system prompt", ""),
+                new MonitorConfig.Schedule("0 0 9 * * *", "0 0 9 * * MON", "0 0 9 1 * *", "0 0 9 1 1,4,7,10 *"),
                 "Europe/Moscow", "anthropic",
-                new MonitorConfig.Google("", "gemini-2.5-flash", "")
+                new MonitorConfig.Google("", List.of(), "gemini-2.5-flash", "", null)
         );
-        return new MonitorScheduler(parser, agent, notifier, stateService, config);
+        return new MonitorScheduler(parser, agent, notifier, stateService, retryService, config);
     }
 
     private Trigger trigger(String isin, TriggerFrequency frequency) {

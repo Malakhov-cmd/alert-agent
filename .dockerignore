@@ -4,5 +4,7 @@
 target/
 .env
 .env.local
+.alertagent-local/
+docker-compose.override.yml
 *.md
 .claude/
